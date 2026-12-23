@@ -1,12 +1,28 @@
 # Dotenv Example Lint
 
-Check configuration template key names before sharing a sample environment file. It reports duplicate and missing keys, and malformed assignments, without printing values. No dependencies.
+A missing key in an environment template often breaks setup for the next developer. Use this lint check before committing the **sample** configuration file. It checks assignment names, duplicates and required keys without printing the values.
 
-    python env_lint.py env.example --require PORT --require API_TOKEN
-    python -m unittest -v
+```sh
+python env_lint.py env.example --require PORT --require API_TOKEN
+# template keys valid
+```
 
-Input must be named .env.example, env.example, or .env.sample; symbolic links are rejected. Use only **placeholder templates**, never actual secret files. Empty values, comment lines, optional export prefixes and whitespace around the equals sign are supported. Multiline assignments and shell expansion are not evaluated.
+The CLI accepts only a basename of `.env.example`, `env.example` or `.env.sample`, and rejects direct symbolic links. Use a placeholder-only template, never an actual environment file containing credentials.
 
-Exit codes: 0 valid, 1 lint issues, 2 input error. This checker validates assignment names; it cannot detect whether a template contains real secrets or whether values are safe.
+Blank values, comments, whitespace around assignments and optional `export` are accepted. This validates assignment keys; it doesn't interpret multiline values, quoting or shell expansions and cannot verify that the sample's values aren't real secrets.
 
-Python 3.10+. MIT licensed.
+Return codes:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | No assignment issues |
+| 1 | Duplicates, missing required names or malformed assignments |
+| 2 | Invalid input or file error |
+
+Python 3.10+, standard library only. `lint(lines, required=())` returns diagnostics to Python callers.
+
+```sh
+python -m unittest -v
+```
+
+MIT licensed.
